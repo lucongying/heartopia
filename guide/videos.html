@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-i18n-title="page.videos.title" data-i18n-desc="page.videos.desc">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Tutorials - Heartopia Guide</title>
+<meta name="description" content="10 hand-picked Heartopia video tutorials covering beginner guides, gameplay strategies, event walkthroughs and latest news.">
+<link rel="stylesheet" href="css/guide-common.css">
+<style>
+/* ===== Video Grid ===== */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .video-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .video-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* ===== Video Card ===== */
+.video-card {
+  display: block;
+  background: var(--warm-white);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(74, 55, 40, 0.05);
+  text-decoration: none;
+  color: inherit;
+}
+
+.video-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.video-card:hover .video-thumb .play-btn {
+  background: var(--coral);
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 0 24px rgba(255, 123, 123, 0.5);
+}
+
+.video-card:hover .video-thumb .video-icon {
+  opacity: 0.35;
+}
+
+/* ===== Thumbnail Area (16:9) ===== */
+.video-thumb {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  background: linear-gradient(160deg, #2d1f3d 0%, #1a1a2e 40%, #0f0f23 100%);
+  overflow: hidden;
+}
+
+.video-thumb::before {
+  content: '';
+  position: absolute;
+  top: -30%; left: -30%;
+  width: 160%; height: 160%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(255,123,123,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(123,198,126,0.06) 0%, transparent 50%);
+  transition: opacity 0.3s;
+}
+
+.video-card:hover .video-thumb::before {
+  opacity: 1.3;
+}
+
+.video-thumb .video-icon {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -55%);
+  font-size: 2.8rem;
+  opacity: 0.6;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.video-thumb .play-btn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #fff;
+  transition: all 0.3s ease;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  z-index: 2;
+}
+
+.video-thumb .duration {
+  position: absolute;
+  top: 10px; right: 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  z-index: 2;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.video-thumb .thumb-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+  border: 0;
+  outline: none;
+}
+
+/* ===== Video Card Body ===== */
+.video-body {
+  padding: 16px 18px 18px;
+}
+
+.video-body h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  line-height: 1.4;
+  color: var(--brown);
+}
+
+.video-body .cat-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  margin-bottom: 10px;
+}
+
+.cat-badge.beginner { background: #E8F5E9; color: #2E7D32; }
+.cat-badge.gameplay { background: #E3F2FD; color: #1565C0; }
+.cat-badge.events  { background: #FFF3E0; color: #E65100; }
+.cat-badge.news    { background: #F3E5F5; color: #7B1FA2; }
+
+.video-body p {
+  font-size: 0.82rem;
+  color: var(--brown-lighter);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== Filter Bar Extension ===== */
+.video-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.video-search-wrap {
+  position: relative;
+  max-width: 360px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.video-search-wrap input {
+  width: 100%;
+  padding: 11px 44px 11px 18px;
+  border: 2px solid rgba(74, 55, 40, 0.12);
+  border-radius: 100px;
+  font-size: 0.9rem;
+  font-family: var(--font-main);
+  background: var(--warm-white);
+  color: var(--brown);
+  transition: all 0.3s;
+  outline: none;
+}
+
+.video-search-wrap input:focus {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 4px rgba(255, 123, 123, 0.08);
+}
+
+.video-search-wrap .search-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* ===== Result count ===== */
+.video-count {
+  font-size: 0.85rem;
+  color: var(--brown-lighter);
+  margin-bottom: 18px;
+}
+
+.video-count strong { color: var(--brown); }
+
+/* ===== No results ===== */
+.video-no-results {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--brown-lighter);
+  font-size: 1rem;
+  grid-column: 1 / -1;
+}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="container">
+    <div class="page-layout no-sidebar">
+      <div>
+
+        <div class="section-header">
+          <div class="section-divider"></div>
+          <h1 data-i18n-html="page.videos.h1">🎬 Video Tutorials</h1>
+          <p class="section-desc" data-i18n-html="page.videos.subtitle">10 hand-picked video guides to help you master Heartopia</p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar video-filter-bar">
+          <div class="filter-group">
+            <span class="filter-label" data-i18n="filter.category">Category</span>
+            <button class="filter-btn active" data-filter-value="all" id="filterAll" data-i18n="page.videos.filterAll">All</button>
+            <button class="filter-btn" data-filter-value="beginner" data-i18n="page.videos.cat.beginner">Beginner</button>
+            <button class="filter-btn" data-filter-value="gameplay" data-i18n="page.videos.cat.gameplay">Gameplay</button>
+            <button class="filter-btn" data-filter-value="events" data-i18n="page.videos.cat.events">Events</button>
+            <button class="filter-btn" data-filter-value="news" data-i18n="page.videos.cat.news">News</button>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="video-search-wrap">
+          <input type="text" id="videoSearch" data-i18n-placeholder="page.videos.search" placeholder="Search videos...">
+          <span class="search-icon">🔍</span>
+        </div>
+
+        <!-- Video Count -->
+        <p class="video-count" id="videoCount">Found <strong>12</strong> results</p>
+
+        <!-- Video Grid -->
+        <div class="video-grid" id="videoGrid"></div>
+        <p class="video-no-results" id="videoNoResults" style="display:none;" data-i18n-html="page.videos.noResults">No videos found. Try adjusting filters or search terms.</p>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+
+<script src="js/i18n.js"></script>
+<script src="js/components.js"></script>
+<script src="data/videos.js"></script>
+<script src="js/database.js"></script>
+<script>
+// ====================================================================
+// Extend I18N dictionary with video page keys
+// ====================================================================
+(function() {
+  var videoKeys = {
+    en: {
+      'page.videos.title': 'Video Tutorials - Heartopia Guide',
+      'page.videos.desc': '10 hand-picked Heartopia video tutorials covering beginner guides, gameplay strategies, event walkthroughs and latest news.',
+      'page.videos.h1': '🎬 Video Tutorials',
+      'page.videos.subtitle': '10 hand-picked video guides to help you master Heartopia',
+      'page.videos.search': 'Search videos...',
+      'page.videos.filterAll': 'All',
+      'page.videos.cat.beginner': 'Beginner',
+      'page.videos.cat.gameplay': 'Gameplay',
+      'page.videos.cat.events': 'Events',
+      'page.videos.cat.news': 'News',
+      'page.videos.noResults': 'No videos found. Try adjusting filters or search terms.',
+      'page.videos.count': 'Found',
+      'page.videos.countUnit': 'results'
+    },
+    zh: {
+      'page.videos.title': '视频教程 - Heartopia 攻略站',
+      'page.videos.desc': '10个精选Heartopia视频教程，涵盖新手入门、玩法攻略、活动攻略和最新资讯。',
+      'page.videos.h1': '🎬 视频教程',
+      'page.videos.subtitle': '10个精选视频教程，助你掌握心托邦',
+      'page.videos.search': '搜索视频...',
+      'page.videos.filterAll': '全部',
+      'page.videos.cat.beginner': '新手入门',
+      'page.videos.cat.gameplay': '玩法攻略',
+      'page.videos.cat.events': '活动攻略',
+      'page.videos.cat.news': '更新资讯',
+      'page.videos.noResults': '未找到相关视频，请调整筛选条件或搜索词。',
+      'page.videos.count': '共找到',
+      'page.videos.countUnit': '个视频'
+    }
+  };
+
+  if (typeof I18N !== 'undefined') {
+    Object.assign(I18N.dict.en, videoKeys.en);
+    Object.assign(I18N.dict.zh, videoKeys.zh);
+  }
+})();
+
+// ====================================================================
+// Helpers
+// ====================================================================
+function getVideoTitle(v) {
+  if (typeof I18N !== 'undefined' && I18N.currentLang === 'zh') return v.title;
+  return v.titleEn || v.title;
+}
+
+function getVideoDesc(v) {
+  if (typeof I18N !== 'undefined' && I18N.currentLang === 'zh') return v.desc;
+  return v.descEn || v.desc;
+}
+
+function getCatLabel(cat) {
+  if (typeof I18N !== 'undefined') {
+    return I18N.t('page.videos.cat.' + cat);
+  }
+  return cat.charAt(0).toUpperCase() + cat.slice(1);
+}
+
+// ====================================================================
+// State
+// ====================================================================
+var activeFilter = 'all';
+var searchQuery = '';
+
+// ====================================================================
+// Render video cards
+// ====================================================================
+function renderVideos() {
+  var grid = document.getElementById('videoGrid');
+  var countEl = document.getElementById('videoCount');
+  var noResultsEl = document.getElementById('videoNoResults');
+  if (!grid) return;
+
+  // Filter
+  var filtered = VIDEOS_DB.filter(function(v) {
+    if (activeFilter !== 'all' && v.category !== activeFilter) return false;
+    if (searchQuery) {
+      var q = searchQuery.toLowerCase();
+      var haystack = [v.title, v.titleEn, v.desc, v.descEn].filter(Boolean).join(' ').toLowerCase();
+      if (haystack.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  // Update count
+  if (countEl) {
+    var countWord = (typeof I18N !== 'undefined') ? I18N.t('page.videos.count') : 'Found';
+    var unitWord = (typeof I18N !== 'undefined') ? I18N.t('page.videos.countUnit') : 'results';
+    countEl.innerHTML = countWord + ' <strong>' + filtered.length + '</strong> ' + unitWord;
+  }
+
+  // No results
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    if (noResultsEl) noResultsEl.style.display = 'block';
+    return;
+  }
+  if (noResultsEl) noResultsEl.style.display = 'none';
+
+  // Build cards
+  var html = '';
+  for (var i = 0; i < filtered.length; i++) {
+    var v = filtered[i];
+    var title = getVideoTitle(v);
+    var desc = getVideoDesc(v);
+    var catLabel = getCatLabel(v.category);
+
+    html += '<a href="video-detail.html?id=' + v.id + '" class="video-card">';
+    html += '  <div class="video-thumb">';
+    html += '    <video class="thumb-video" id="thumb-' + v.id + '"';
+    html += '     src="../视频素材/' + encodeURIComponent(v.fileName) + '"';
+    html += '     preload="metadata" muted playsinline disablepictureinpicture';
+    html += '     onloadeddata="this.style.opacity=1;var ic=document.getElementById(\'icon-' + v.id + '\');if(ic)ic.style.opacity=0;"></video>';
+    html += '    <span class="video-icon" id="icon-' + v.id + '">' + v.icon + '</span>';
+    html += '    <span class="play-btn">▶</span>';
+    html += '    <span class="duration">' + v.duration + '</span>';
+    html += '  </div>';
+    html += '  <div class="video-body">';
+    html += '    <h3>' + escapeHTML(title) + '</h3>';
+    html += '    <span class="cat-badge ' + v.category + '">' + catLabel + '</span>';
+    html += '    <p>' + escapeHTML(desc) + '</p>';
+    html += '  </div>';
+    html += '</a>';
+  }
+
+  grid.innerHTML = html;
+}
+
+function escapeHTML(str) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+// ====================================================================
+// Filter & Search
+// ====================================================================
+var filterBtns = document.querySelectorAll('.video-filter-bar .filter-btn');
+for (var i = 0; i < filterBtns.length; i++) {
+  filterBtns[i].addEventListener('click', function() {
+    // Update active state
+    for (var j = 0; j < filterBtns.length; j++) {
+      filterBtns[j].classList.remove('active');
+    }
+    this.classList.add('active');
+
+    activeFilter = this.getAttribute('data-filter-value');
+    renderVideos();
+  });
+}
+
+var searchInput = document.getElementById('videoSearch');
+if (searchInput) {
+  searchInput.addEventListener('input', function() {
+    searchQuery = this.value.trim();
+    renderVideos();
+  });
+}
+
+// ====================================================================
+// Listen for language changes to re-render
+// ====================================================================
+document.addEventListener('langChanged', function() {
+  // Re-bind filter button labels (already handled by I18N.updatePage via data-i18n)
+  renderVideos();
+});
+
+// ====================================================================
+// Initialize
+// ====================================================================
+initGuidePage({ titleKey: 'page.videos.h1', parent: '', currentNav: 'videos.html' });
+
+// Initial render (after a microtask to ensure I18N keys are registered)
+if (typeof VIDEOS_DB !== 'undefined') {
+  renderVideos();
+} else {
+  // Fallback: wait for DOM ready
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof VIDEOS_DB !== 'undefined') {
+      renderVideos();
+    }
+  });
+}
+</script>
+</body>
+</html>
